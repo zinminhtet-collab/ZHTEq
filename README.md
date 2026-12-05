@@ -1,0 +1,39 @@
+# Marathon Myanmar Local CV Dashboard
+
+The operational dashboard runs locally so it can read the CV, employee, and JD/JR folders on this computer. The hosted Streamlit page only explains how to start the local dashboard; it cannot read local Dropbox files.
+
+## Start the local dashboard
+
+In PowerShell, open this repository folder and run:
+
+```powershell
+.\start_local_hr_app.ps1
+```
+
+On first launch, enter the local `Marathon Myanmar` folder path when prompted. The script creates a local `.venv`, installs the requirements, and serves the dashboard at `127.0.0.1`.
+
+Expected local data layout:
+
+```text
+Marathon Myanmar/
+  CV/<position folders>/<CV files>
+  02_Employee_Data/ManpowerList-MasterData-ZHTE-MERGED-FINAL.xlsx
+  04_Recruitment/CV_Received/<CV files>
+  04_Recruitment/JD_JR_All_Positions/<position JD/JR files>
+  04_Recruitment/Marathon - All Position JD JR Master - ZMH - Finance Manager Updated.docx
+```
+
+You can set `MARATHON_MYANMAR_ROOT` in PowerShell before running the script to skip the prompt.
+
+## What the dashboard does
+
+- Shows current vacancy posts, position counts, and the existing QR codes embedded in the latest all-position JD/JR master.
+- Lists all position JD/JR files and the current vacancy and consolidated master documents for download.
+- Reads PDF and DOCX CV text, and lists JPG/PNG CVs using their filename or a manually checked name. Images are not OCR-processed.
+- Matches candidate names against the `Employment Master` sheet, ignores common Myanmar honorifics, uses role context to flag duplicate-name records for review, and includes files in both `CV` and `CV_Received`.
+- Reads only employee ID, English/Myanmar name, status, designation, department, location, joined date, and exit date from the master workbook.
+- Watches the CV folders, Employee Master, vacancy/QR master, and JD/JR folder every 20 seconds while the app is open; a changed source triggers a full dashboard refresh.
+- Adds a public CV/intake tab with Position and Location filters from Recruitment/data.csv and tracking CV.xlsx. It shows links, source, date, review status, and contact status without scraping social platforms.
+- Keeps CV and employee data on this computer. The app does not upload or persist parsed candidate records.
+
+ZIP and other unsupported files are listed in the dashboard. Vacancy counts use the latest consolidated JD/JR master available in the Dropbox folder (prepared 4 December 2026); they are only as current as that source file. A name match shows an employee record, but does not prove that the matched CV caused the hire. HR should verify matched and duplicate-name rows before treating them as confirmed hiring outcomes.
